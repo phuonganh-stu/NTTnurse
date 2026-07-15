@@ -1,1287 +1,385 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Huỳnh Phương Anh</title>
-    
-    <!-- Using Inter font for a clean, modern aesthetic -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    
+    <title>FocusHub - Giải Pháp Học Tập Hiệu Quả</title>
     <style>
         :root {
-            --bg-color: #f0f7f9;
-            --text-color: #0f172a;
-            --border-color: #cbd5e1;
-            --med-primary: #0ea5e9;
-            --transition-speed: 0.8s;
-            --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+            --primary: #4A90E2;
+            --secondary: #50E3C2;
+            --dark: #333333;
+            --light: #F4F7F6;
+            --white: #FFFFFF;
         }
-
-        body, html {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(-45deg, #f0f9ff, #e0f2fe, #ccfbf1, #f8fafc);
-            background-size: 400% 400%;
-            animation: gradientBG 15s ease infinite;
-            color: var(--text-color);
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        @keyframes gradientBG {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-        
-        /* Medical Theme Background Floating Elements */
-        .medical-bg-elements {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            pointer-events: none;
-            z-index: 0;
-            overflow: hidden;
-        }
-        .med-shape {
-            position: absolute;
-            opacity: 0;
-            animation: floatUp 20s linear infinite;
-        }
-        .med-shape.cross {
-            width: 40px;
-            height: 40px;
-        }
-        .med-shape.cross::before, .med-shape.cross::after {
-            content: '';
-            position: absolute;
-            background: rgba(14, 165, 233, 0.12);
-            border-radius: 4px;
-        }
-        .med-shape.cross::before { width: 40px; height: 12px; top: 14px; left: 0; }
-        .med-shape.cross::after { width: 12px; height: 40px; top: 0; left: 14px; }
-        
-        .med-shape.circle {
-            width: 30px;
-            height: 30px;
-            border: 4px solid rgba(16, 185, 129, 0.12);
-            border-radius: 50%;
-        }
-
-        .med-shape:nth-child(1) { left: 15%; bottom: -60px; animation-duration: 25s; animation-delay: 0s; transform: scale(0.8); }
-        .med-shape:nth-child(2) { left: 45%; bottom: -60px; animation-duration: 32s; animation-delay: 5s; transform: scale(1.2); }
-        .med-shape:nth-child(3) { left: 75%; bottom: -60px; animation-duration: 28s; animation-delay: 2s; transform: scale(0.6); }
-        .med-shape:nth-child(4) { left: 85%; bottom: -60px; animation-duration: 22s; animation-delay: 8s; transform: scale(1); }
-        .med-shape:nth-child(5) { left: 25%; bottom: -60px; animation-duration: 35s; animation-delay: 12s; transform: scale(0.9); }
-
-        @keyframes floatUp {
-            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
-            10% { opacity: 1; }
-            90% { opacity: 1; }
-            100% { transform: translateY(-120vh) rotate(180deg); opacity: 0; }
-        }
-
-        /* Container for the main interactive area */
-        .app-container {
-            position: relative;
-            width: 100%;
-            min-height: 100vh;
-            overflow-x: hidden;
-            z-index: 1;
-        }
-
-        /* =========================================
-           HOME PROFILE WIDGET
-           ========================================= */
-        .home-profile {
-            position: fixed;
-            top: 40vh;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 90%;
-            max-width: 800px;
-            z-index: 50;
-            background: #ffffff;
-            border-radius: 16px;
-            border: 1px solid #eaeaea;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.03);
-            padding: 3rem;
-            display: flex;
-            gap: 3rem;
-            align-items: center;
-            transition: opacity 0.6s var(--ease-out-expo), 
-                        transform 0.6s var(--ease-out-expo), 
-                        visibility 0s;
-        }
-
-        .home-profile.hidden {
-            opacity: 0;
-            visibility: hidden;
-            transform: translate(-50%, -55%) scale(0.95);
-            pointer-events: none;
-            transition: opacity 0.6s var(--ease-out-expo), 
-                        transform 0.6s var(--ease-out-expo), 
-                        visibility 0s linear 0.6s;
-        }
-
-        .profile-image-wrapper {
-            flex-shrink: 0;
-            width: 180px;
-            height: 180px;
-            border-radius: 50%;
-            padding: 8px;
-            border: 2px dashed #ccc;
-            position: relative;
-            transition: transform 0.5s var(--ease-out-expo), 
-                        border-color 0.5s var(--ease-out-expo);
-        }
-        
-        .profile-image-wrapper:hover {
-            border-color: var(--text-color);
-            transform: scale(1.05) rotate(3deg);
-        }
-
-        .profile-headshot {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 50%;
-            background-color: #f9f9f9;
-        }
-
-        .profile-info-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 1.5rem 2rem;
-            flex-grow: 1;
-        }
-
-        .info-group {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .info-label {
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #888;
-            margin-bottom: 0.4rem;
-            font-weight: 600;
-        }
-
-        .info-value {
-            font-size: 1.15rem;
-            color: var(--text-color);
-            font-weight: 500;
-            border-bottom: 1px dashed transparent;
-            padding-bottom: 0.2rem;
-            transition: border-color 0.3s ease;
-        }
-        
-        .info-value:hover {
-            border-bottom-color: #ccc;
-        }
-
-        /* 
-         * Navigation Wrapper 
-         * Initially centered, transitions to top on click 
-         */
-        .nav-wrapper {
-            position: fixed;
-            left: 50%;
-            display: flex;
-            justify-content: center;
-            gap: 1.5rem;
-            z-index: 100;
-            width: 100%;
-            transition: all var(--transition-speed) var(--ease-out-expo);
-        }
-
-        /* Initial Centered State */
-        .nav-center {
-            top: 78vh; /* Moved down to accommodate home profile */
-            transform: translate(-50%, -50%);
-            background-color: transparent;
-            padding: 0;
-            border-bottom: 1px solid transparent;
-        }
-
-        /* Active Top State (Acts as a solid header) */
-        .nav-top {
-            top: 0; 
-            transform: translate(-50%, 0);
-            padding: 4vh 0 2vh 0;
-            background-color: rgba(250, 250, 250, 0.95);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(17, 17, 17, 0.08);
-        }
-
-        .nav-btn {
-            background: #ffffff;
-            color: var(--text-color);
-            border: 1px solid var(--border-color);
-            padding: 1rem 2.5rem;
-            font-family: 'Inter', sans-serif;
-            font-size: 0.95rem;
-            font-weight: 500;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-            outline: none;
-            border-radius: 8px;
-        }
-
-        .nav-btn:hover {
-            background-color: var(--med-primary);
-            border-color: var(--med-primary);
-            color: #ffffff;
-        }
-
-        .nav-btn.active {
-            background-color: var(--med-primary);
-            border-color: var(--med-primary);
-            color: #ffffff;
-            cursor: default;
-        }
-
-        /* Content Area fades in after buttons move up */
-/* Simplify these two classes in your <style> section */
-        .content-area {
-            position: relative;
-            margin: 0 auto;
-            padding-top: 15vh;
-            width: 90%;
-            max-width: 800px;
-            padding-bottom: 4rem;
-            
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-            
-            /* Cleaned up: smooth 0.4s fade out */
-            transition: opacity 0.4s ease, visibility 0s linear 0.4s;
-        }
-
-        .content-area.visible {
-            opacity: 1;
-            visibility: visible;
-            pointer-events: auto;
-            /* Cleaned up: removed the 0.3s delay that caused clashing */
-            transition: opacity 0.5s ease, visibility 0s;
-        }
-
-        .section-content {
-            display: none;
-        }
-
-        .section-content.active {
-            display: block;
-            animation: fadeUp 0.7s var(--ease-out-expo) forwards;
-        }
-
-        @keyframes fadeUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes fadeOut {
-            from {
-                opacity: 1;
-                transform: translateY(0);
-            }
-            to {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-        }
-
-        .section-content.fade-out {
-            display: block; /* Keeps it visible during the animation */
-            animation: fadeOut 0.3s ease forwards;
-        }
-
-        .content-title {
-            font-size: 2.5rem;
-            font-weight: 300;
-            margin-bottom: 2rem;
-            letter-spacing: -0.02em;
-            text-align: center;
-        }
-
-        /* =========================================
-           ADVANCED FISHBONE DIAGRAM STYLES
-           ========================================= */
-        .fishbone-wrapper {
-            position: relative;
-            padding: 2rem 0;
-            margin-top: 2rem;
-            perspective: 1000px;
-        }
-        
-        .fishbone-head {
-            text-align: center;
-            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-            color: #ffffff;
-            padding: 2rem;
-            border-radius: 12px;
-            margin-bottom: 4rem;
-            position: relative;
-            z-index: 2;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
-            border: 1px solid rgba(255,255,255,0.1);
-            transition: transform 0.4s var(--ease-out-expo), box-shadow 0.4s ease;
-        }
-        
-        .fishbone-head:hover {
-            transform: translateY(-6px) scale(1.02);
-            box-shadow: 0 30px 50px rgba(0,0,0,0.25);
-        }
-        
-        .fishbone-head h3 {
-            margin: 0 0 0.75rem 0;
-            font-size: 1.25rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: #ffffff;
-            display: inline-block;
-            padding-bottom: 0.5rem;
-            border-bottom: 2px solid rgba(255,255,255,0.2);
-        }
-        
-        .fishbone-head p {
-            margin: 0;
-            font-size: 1.15rem;
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             line-height: 1.6;
-            font-weight: 300;
-            color: #e0e0e0;
-        }
-
-        .fishbone-spine {
-            position: absolute;
-            top: 2rem;
-            bottom: 0;
-            left: 50%;
-            width: 4px;
-            background: linear-gradient(to bottom, transparent, var(--border-color) 10%, var(--border-color) 90%, transparent);
-            transform: translateX(-50%);
-            z-index: 1;
-            border-radius: 4px;
-        }
-
-        .fishbone-item {
-            position: relative;
-            width: 50%;
-            padding: 1.5rem 3rem;
-            box-sizing: border-box;
-            z-index: 2;
-            opacity: 0;
-        }
-
-        /* Fishbone Dynamic Colors */
-       .fishbone-item:nth-child(1 of .fishbone-item) { --item-color: #2563eb; --item-color-rgb: 37, 99, 235; } /* Trust Blue */
-        .fishbone-item:nth-child(2 of .fishbone-item) { --item-color: #10b981; --item-color-rgb: 16, 185, 129; } /* Healing Green */
-        .fishbone-item:nth-child(3 of .fishbone-item) { --item-color: #8b5cf6; --item-color-rgb: 139, 92, 246; } /* Purple */
-        .fishbone-item:nth-child(4 of .fishbone-item) { --item-color: #f59e0b; --item-color-rgb: 245, 158, 11; } /* Amber */
-        .fishbone-item:nth-child(5 of .fishbone-item) { --item-color: #06b6d4; --item-color-rgb: 6, 182, 212; } /* Clinical Cyan */
-        .fishbone-item:nth-child(6 of .fishbone-item) { --item-color: #ef4444; --item-color-rgb: 239, 68, 68; } /* Alert Red */
-
-.section-content.active .fishbone-item {
-            animation: slideInBone 0.8s var(--ease-out-expo) forwards;
-        }
-        .section-content.active .fishbone-item:nth-child(1 of .fishbone-item) { animation-delay: 0s; }
-        .section-content.active .fishbone-item:nth-child(2 of .fishbone-item) { animation-delay: 0.1s; }
-        .section-content.active .fishbone-item:nth-child(3 of .fishbone-item) { animation-delay: 0.25s; }
-        .section-content.active .fishbone-item:nth-child(4 of .fishbone-item) { animation-delay: 0.4s; }
-        .section-content.active .fishbone-item:nth-child(5 of .fishbone-item) { animation-delay: 0.55s; }
-        .section-content.active .fishbone-item:nth-child(6 of .fishbone-item) { animation-delay: 0.7s; }
-
-        @keyframes slideInBone {
-            from { opacity: 0; transform: translateY(40px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Fishbone Dynamic Colors - Medical Theme */
-        .fishbone-item:nth-child(1) { --item-color: #2563eb; --item-color-rgb: 37, 99, 235; } /* Trust Blue */
-        .fishbone-item:nth-child(2) { --item-color: #10b981; --item-color-rgb: 16, 185, 129; } /* Healing Green */
-        .fishbone-item:nth-child(3) { --item-color: #8b5cf6; --item-color-rgb: 139, 92, 246; } /* Purple */
-        .fishbone-item:nth-child(4) { --item-color: #f59e0b; --item-color-rgb: 245, 158, 11; } /* Amber */
-        
-        /* Section 5 & 6 Enhanced Highlights */
-        .fishbone-item:nth-child(5) { --item-color: #06b6d4; --item-color-rgb: 6, 182, 212; } /* Clinical Cyan */
-        .fishbone-item:nth-child(6) { --item-color: #ef4444; --item-color-rgb: 239, 68, 68; } /* Alert/Red Cross Red */
-
-        .fishbone-item:nth-child(odd) {
-            left: 0;
-        }
-
-        .fishbone-item:nth-child(even) {
-            left: 50%;
-        }
-
-        .fishbone-content {
-            background: #ffffff;
-            padding: 1.75rem;
-            border-radius: 12px;
-            border: 1px solid #eaeaea;
-            border-top: 4px solid var(--item-color, var(--text-color));
-            box-shadow: 0 10px 30px rgba(0,0,0,0.04);
-            position: relative;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            cursor: pointer;
-            overflow: hidden;
-            text-align: left;
-        }
-
-        .fishbone-content::before {
-            content: '';
-            position: absolute;
-            top: 0; 
-            left: -150%; 
-            width: 100%; 
-            height: 100%;
-            background: linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,0.8), rgba(255,255,255,0));
-            transform: skewX(-25deg);
-            transition: left 0.7s ease;
-            z-index: 1;
-            pointer-events: none;
-        }
-
-        .fishbone-content:hover {
-            transform: translateY(-6px) scale(1.01);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
-            border-color: #ccc;
-        }
-
-        .fishbone-content:hover::before {
-            left: 150%;
-        }
-
-        .fishbone-item::after {
-            content: '';
-            position: absolute;
-            top: 3.5rem;
-            width: 3rem;
-            height: 0;
-            border-top: 2px dashed #999;
-            z-index: 0;
-        }
-
-        .fishbone-item:nth-child(odd):after {
-            right: 0;
-        }
-
-        .fishbone-item:nth-child(even):after {
-            left: 0;
-        }
-
-        /* Joint dots on the spine */
-        .fishbone-item::before {
-            content: '';
-            position: absolute;
-            top: 3.1rem;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: var(--item-color, var(--text-color));
-            border: 3px solid var(--bg-color);
-            z-index: 3;
-            animation: pulse-shadow-color 2.5s infinite;
-        }
-
-        @keyframes pulse-shadow-color {
-            0% { box-shadow: 0 0 0 0 rgba(var(--item-color-rgb, 17, 17, 17), 0.5); }
-            70% { box-shadow: 0 0 0 12px rgba(var(--item-color-rgb, 17, 17, 17), 0); }
-            100% { box-shadow: 0 0 0 0 rgba(var(--item-color-rgb, 17, 17, 17), 0); }
-        }
-
-        .fishbone-item:nth-child(odd)::before {
-            right: -10px;
-        }
-
-        .fishbone-item:nth-child(even)::before {
-            left: -10px;
-        }
-        
-        .fishbone-category {
-            font-weight: 600;
-            font-size: 1.15rem;
-            margin-bottom: 0;
-            color: var(--text-color);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            border-bottom: 1px solid #f0f0f0;
-            padding-bottom: 1rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            transition: border-color 0.3s ease;
-            position: relative;
-            z-index: 2;
-        }
-
-        .fb-category-title {
-            display: flex;
-            align-items: center;
-        }
-        
-        .fb-icon-wrapper {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 38px; 
-            height: 38px;
-            background: rgba(var(--item-color-rgb, 0,0,0), 0.08);
-            border-radius: 8px;
-            margin-right: 14px;
-            color: var(--item-color, var(--text-color));
-            transition: all 0.4s var(--ease-out-expo);
-        }
-        
-        .fishbone-content:hover .fb-icon-wrapper {
-            background: var(--item-color, var(--text-color));
-            color: #ffffff;
-            transform: rotate(-10deg) scale(1.1);
-        }
-        
-        .fb-icon {
-            width: 20px;
-            height: 20px;
-        }
-
-        .fishbone-content.expanded .fishbone-category {
-            border-bottom-color: #ddd;
-        }
-
-        .toggle-icon {
-            font-size: 1.5rem;
-            font-weight: 300;
-            line-height: 1;
-            color: #888;
-            background: #f9f9f9;
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            transition: all 0.4s var(--ease-out-expo);
-        }
-
-        .fishbone-content:hover .toggle-icon {
-            color: var(--bg-color);
-            background: var(--text-color);
-        }
-
-        .fishbone-content.expanded .toggle-icon {
-            transform: rotate(45deg);
-            color: var(--bg-color);
-            background: var(--text-color);
-        }
-
-        .fishbone-details-wrapper {
-            display: grid;
-            grid-template-rows: 0fr;
-            transition: grid-template-rows 0.5s var(--ease-out-expo), margin-top 0.5s var(--ease-out-expo), opacity 0.4s ease;
-            opacity: 0;
-            position: relative;
-            z-index: 2;
-        }
-
-        .fishbone-content.expanded .fishbone-details-wrapper {
-            grid-template-rows: 1fr;
-            margin-top: 1.25rem;
-            opacity: 1;
-        }
-
-        .fishbone-details {
-            overflow: hidden;
-            min-height: 0;
-        }
-
-        .fishbone-list {
-            list-style: none;
-            padding: 0;
             margin: 0;
-            font-size: 0.95rem;
-            color: #555;
-            line-height: 1.7;
+            padding: 0;
+            background-color: var(--light);
+            color: var(--dark);
         }
-
-        .fishbone-list li {
-            margin-bottom: 0.85rem;
-            position: relative;
-            padding-left: 2rem !important;
-            text-align: left !important;
+        header {
+            background: linear-gradient(135deg, var(--primary), #2C3E50);
+            color: var(--white);
+            padding: 3rem 2rem;
+            text-align: center;
         }
-
-        .fishbone-list li:last-child {
-            margin-bottom: 0;
-        }
-
-        /* Custom Checkmark for all list items */
-        .fishbone-list li::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 0.5rem;
-            width: 6px;
-            height: 11px;
-            border: solid var(--item-color, #555);
-            border-width: 0 2px 2px 0;
-            transform: rotate(45deg);
-            opacity: 0.8;
-        }
-
-        /* Specific background tints to make Section 5 & 6 stand out */
-        .fishbone-item:nth-child(5) .fishbone-content {
-            background: linear-gradient(to bottom right, #ffffff, #ecfeff);
+        header h1 { margin: 0; font-size: 2.5rem; }
+        header p { font-size: 1.2rem; opacity: 0.9; }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
         }
         
-        .fishbone-item:nth-child(6) .fishbone-content {
-            background: linear-gradient(to bottom right, #ffffff, #fef2f2);
+        .intro-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
         }
-
-        .fishbone-sub-category {
-            font-weight: 600;
-            color: var(--text-color);
-            margin-top: 1.5rem;
-            margin-bottom: 0.75rem;
-            font-size: 0.95rem;
-            letter-spacing: 0.03em;
+        .card {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .card h2 { color: var(--primary); margin-top: 0; }
+        
+        .solutions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .solution-item {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 5px solid var(--secondary);
+            transition: transform 0.2s;
+        }
+        .solution-item:hover { transform: translateY(-5px); }
+        .solution-item h3 { margin-top: 0; color: #2C3E50; }
+        
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background: #2C3E50;
+            color: var(--white);
+            margin-top: 3rem;
+        }
+        
+        /* Nút tương tác mô phỏng */
+        .btn {
             display: inline-block;
-            background: #f4f4f4;
-            padding: 0.3rem 0.8rem;
-            border-radius: 6px;
-        }
-
-        /* =========================================
-           PROFILE / MY INFO STYLES
-           ========================================= */
-        .profile-card {
-            background: #ffffff;
-            border-radius: 16px;
-            border: 1px solid #eaeaea;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.03);
-            padding: 3rem;
-            opacity: 0;
-            transform: translateY(20px);
-        }
-
-        .section-content.active .profile-card {
-            animation: slideInBone 0.8s var(--ease-out-expo) forwards;
-            animation-delay: 0.2s;
-        }
-
-        .profile-bio p {
-            font-size: 1.1rem;
-            line-height: 1.8;
-            color: #555;
-            margin-bottom: 1.5rem;
-            font-weight: 300;
-        }
-
-        /* Contact Methods Section */
-        .contact-methods {
-            margin-top: 2.5rem;
-            padding-top: 1.5rem;
-            border-top: 1px dashed #eaeaea;
-        }
-
-        .contact-methods p {
-            margin-bottom: 0.75rem !important;
-            font-size: 1.05rem;
-            display: flex;
-            align-items: baseline;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-        }
-
-        .contact-methods strong {
-            font-weight: 500;
-            color: #666;
-            width: 130px; 
-            flex-shrink: 0;
-            display: inline-block;
-        }
-
-        .contact-link {
-            display: inline-block;
-            color: var(--text-color);
+            padding: 0.5rem 1rem;
+            background: var(--primary);
+            color: var(--white);
             text-decoration: none;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 0;
-            transition: opacity 0.2s ease;
-            word-break: break-all;
+            border-radius: 5px;
+            margin-top: 1rem;
+            font-weight: bold;
         }
-        
-        .contact-link:hover {
-            opacity: 0.6;
-        }
-
-        /* =========================================
-           HOMEPAGE ENHANCEMENTS & ANIMATIONS
-           ========================================= */
-        
-        /* Initial Load Animation */
-        @keyframes pageLoadFadeUp {
-            0% { opacity: 0; transform: translate(-50%, -35%); }
-            100% { opacity: 1; transform: translate(-50%, -50%); }
-        }
-
-        .home-profile {
-            animation: pageLoadFadeUp 1s var(--ease-out-expo) forwards;
-        }
-
-        /* Button Pulse Effect */
-        .nav-btn.pulse-effect {
-            animation: btnPulse 2.5s infinite;
-        }
-
-        @keyframes btnPulse {
-            0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.5); }
-            70% { box-shadow: 0 0 0 15px rgba(14, 165, 233, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
-        }
-
-        /* Bottom Medical Decor */
-        .home-decor {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 120px;
-            pointer-events: none;
-            z-index: 10;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            padding: 0 6vw 2vh 6vw;
-            box-sizing: border-box;
-            transition: all 0.6s var(--ease-out-expo);
-        }
-
-        .home-decor.hidden {
-            opacity: 0;
-            transform: translateY(40px);
-        }
-
-        .decor-icon {
-            width: 48px;
-            height: 48px;
-            color: rgba(14, 165, 233, 0.4);
-            animation: floatSmooth 4s ease-in-out infinite;
-        }
-
-        .decor-icon.right {
-            animation-delay: -2s;
-        }
-
-        @keyframes floatSmooth {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-15px); }
-        }
-
-        /* EKG Line Animation */
-        .ekg-container {
-            position: absolute;
-            bottom: 25px;
-            left: 10vw;
-            right: 10vw;
-            height: 60px;
-            opacity: 0.3;
-            z-index: 5;
-        }
-
-        .ekg-line polyline {
-            fill: none;
-            stroke: #0ea5e9;
-            stroke-width: 3;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            stroke-dasharray: 2000;
-            stroke-dashoffset: 2000;
-            animation: drawEkg 6s linear infinite;
-        }
-
-        @keyframes drawEkg {
-            0% { stroke-dashoffset: 2000; }
-            100% { stroke-dashoffset: -2000; }
-        }
+        .btn:hover { background: #357ABD; }
 
         @media (max-width: 768px) {
-            .home-profile {
-                flex-direction: column;
-                text-align: center;
-                gap: 1.5rem;
-                padding: 2rem 1.5rem;
-                top: 42vh;
-            }
-            .nav-center {
-                top: 85vh;
-            }
-            
-            .content-area {
-                padding-top: 20vh;
-                width: 92%;
-            }
-            .content-title {
-                font-size: 2rem;
-            }
-            
-            .profile-card {
-                padding: 2rem 1.5rem;
-            }
-            
-            .fishbone-spine {
-                left: 24px;
-                transform: none;
-            }
-            .fishbone-item {
-                width: 100%;
-                left: 0 !important;
-                padding: 1.5rem 0 1.5rem 4rem;
-            }
-            .fishbone-item::after {
-                left: 24px !important;
-                width: 2.5rem !important;
-                top: 4rem;
-            }
-            .fishbone-item::before {
-                left: 16px !important;
-                top: 3.6rem;
-            }
+            .intro-section { grid-template-columns: 1fr; }
         }
-        
-        @media (max-width: 600px) {
-            .nav-wrapper {
-                gap: 0.75rem;
-            }
-            .nav-btn {
-                padding: 0.875rem 1.25rem;
-                font-size: 0.75rem;
-            }
-            .nav-top {
-                padding: 3vh 0 2vh 0;
-            }
+
+                /* Giao diện Hộp thoại Flashcard */
+        .modal-overlay {
+            display: none; 
+            position: fixed; 
+            top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.7); 
+            z-index: 1000; 
+            justify-content: center; 
+            align-items: center;
+        }
+        .modal-content {
+            background: var(--white); 
+            padding: 2rem; 
+            border-radius: 10px; 
+            max-width: 500px; width: 90%; 
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
         }
     </style>
 </head>
 <body>
 
-    <div class="medical-bg-elements">
-        <div class="med-shape cross"></div>
-        <div class="med-shape circle"></div>
-        <div class="med-shape cross"></div>
-        <div class="med-shape circle"></div>
-        <div class="med-shape cross"></div>
+    <header>
+        <h1>FocusHub</h1>
+        <p>Không gian số giúp bạn cách ly điện thoại, làm chủ thời gian và tự tin bước vào giờ thực hành.</p>
+    </header>
+
+    <div class="container">
+        <!-- Phần Giới thiệu & Mục tiêu -->
+        <section class="intro-section">
+            <div class="card">
+                <h2>Giới Thiệu Bản Thân</h2>
+                <p>Chào các bạn, mình là <strong>Lê Duy Nguyên</strong>, sinh viên năm cuối chuyên ngành Kỹ thuật Phần mềm (Software Engineering) tại đại học San Jose State University. Trong quá trình học tập và phát triển các dự án phần mềm, mình nhận ra sự xao nhãng từ các thiết bị thông minh là rào cản lớn nhất đối với hiệu suất làm việc và học tập.</p>
+                <p>Đó là lý do mình xây dựng nền tảng này — một công cụ thực chiến dành cho sinh viên để tối ưu hóa sự tập trung.</p>
+            </div>
+            <div class="card">
+                <h2>Mục Tiêu Trang Web</h2>
+                <p>FocusHub được tạo ra để giải quyết triệt để tình trạng <strong>lười biếng, mệt mỏi và xao nhãng</strong> trước các buổi học thực hành. Cụ thể:</p>
+                <ul>
+                    <li>Cắt đứt chuỗi thông báo liên tục từ mạng xã hội.</li>
+                    <li>Biến các tài liệu, bảng kiểm (checklist) dài dòng thành định dạng trực quan, dễ tiêu hóa (video, mô hình).</li>
+                    <li>Tạo ra một lộ trình học tập rõ ràng, ép bản thân vào kỷ luật thông qua các công cụ quản lý thời gian ngay trên trình duyệt.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Phần Giải pháp (Giải quyết các nguyên nhân của người dùng) -->
+        <h2 style="text-align: center; color: var(--dark); margin-bottom: 2rem;">Giải Pháp Khắc Phục Xao Nhãng</h2>
+        <section class="solutions-grid">
+            
+        <!-- 1. Chế Độ Cách Ly -->
+            <div class="solution-item">
+                <h3>1. Chế Độ Cách Ly (Detox Mode)</h3>
+                <p><strong>Giải quyết:</strong> Việc liên tục nhận thông báo, tin nhắn và rủ rê chơi game.</p>
+                <p>Mở rộng toàn màn hình để che đi các tab khác và thanh taskbar.</p>
+                <button onclick="toggleFocusMode()" class="btn" id="btn-focus">Bật Focus Mode</button>
+            </div>
+
+            <div class="solution-item">
+                <h3>2. Đồng Hồ Pomodoro Kỷ Luật</h3>
+                <p><strong>Giải quyết:</strong> Thiếu tự giác, không kiểm soát được thời gian dùng điện thoại.</p>
+                
+                <!-- Bảng điều khiển đồng hồ -->
+                <div style="text-align: center; margin: 15px 0; background: var(--light); padding: 15px; border-radius: 8px;">
+                    <div id="pomodoro-time" style="font-size: 2.5rem; font-weight: bold; color: var(--primary);">25:00</div>
+                    <div id="pomodoro-status" style="margin-bottom: 15px; font-weight: bold; color: #E74C3C;">Trạng thái: Đang tập trung</div>
+                    
+                    <div>
+                        <button onclick="startTimer()" class="btn" style="margin: 3px; cursor: pointer;">Bắt đầu</button>
+                        <button onclick="pauseTimer()" class="btn" style="margin: 3px; background: #f39c12; cursor: pointer;">Tạm dừng</button>
+                        <button onclick="resetTimer()" class="btn" style="margin: 3px; background: #e74c3c; cursor: pointer;">Đặt lại</button>
+                    </div>
+                </div>
+                <p style="font-size: 0.9em; color: #666;">*Hệ thống sẽ tự động báo khi đến giờ nghỉ (5 phút).</p>
+            </div>
+
+<!-- 3. Lập Kế Hoạch Micro-Task -->
+            <div class="solution-item">
+                <h3>3. Lập Kế Hoạch "Micro-Task"</h3>
+                <p><strong>Giải quyết:</strong> Kế hoạch mơ hồ, thiếu động lực.</p>
+                <div style="margin-top: 15px;">
+                    <div style="display: flex; gap: 5px;">
+                        <input type="text" id="task-input" placeholder="VD: Xem video 3 phút..." style="flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                        <button onclick="addTask()" class="btn" style="margin: 0;">Thêm</button>
+                    </div>
+                    <ul id="task-list" style="list-style: none; padding: 0; margin-top: 15px; text-align: left;">
+                        <!-- Các task sẽ xuất hiện ở đây -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 4. Không Gian Âm Thanh -->
+            <div class="solution-item">
+                <h3>4. Không Gian Âm Thanh (Study Space)</h3>
+                <p><strong>Giải quyết:</strong> Môi trường học tập ồn ào, dễ mất tập trung.</p>
+                <div style="text-align: center; margin-top: 15px; background: #f4f7f6; padding: 15px; border-radius: 8px;">
+                    <!-- File âm thanh mẫu (Tiếng mưa) -->
+                    <audio id="ambient-audio" loop>
+                        <source src="https://assets.mixkit.co/active_storage/sfx/2515/2515-preview.mp3" type="audio/mpeg">
+                    </audio>
+                    <p style="margin: 0 0 10px 0; font-weight: bold; color: var(--primary);">🎧 Tiếng mưa rơi</p>
+                    <button onclick="toggleAudio()" class="btn" id="btn-audio">Phát âm thanh</button>
+                </div>
+            </div>
+
+            <!-- 5. Kho Tài Liệu Trực Quan -->
+            <div class="solution-item">
+                <h3>5. Kho Tài Liệu Trực Quan</h3>
+                <p><strong>Giải quyết:</strong> Tài liệu dài, khó đọc, gây buồn ngủ.</p>
+                <p>Tóm tắt bảng kiểm dưới dạng thẻ ghi nhớ (Flashcard).</p>
+                <button onclick="toggleModal()" class="btn">Mở Flashcard Mô Phỏng</button>
+            </div>
+
+            <!-- Hộp thoại Modal ẩn (Cho tính năng 5) -->
+            <div id="flashcard-modal" class="modal-overlay">
+                <div class="modal-content">
+                    <h3 style="color: var(--primary);">Flashcard: Chuẩn bị dụng cụ</h3>
+                    <div style="background: var(--light); padding: 20px; border-radius: 8px; margin: 15px 0; font-size: 1.2rem;">
+                        Khay vô khuẩn, Bơm tiêm 5ml, Bông cồn 70 độ, Găng tay y tế.
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                        <button class="btn" style="background: #95a5a6;">&lt; Thẻ trước</button>
+                        <button class="btn">Thẻ tiếp &gt;</button>
+                    </div>
+                    <button onclick="toggleModal()" class="btn" style="background: #e74c3c; width: 100%;">Đóng Flashcard</button>
+                </div>
+            </div>
+
+        </section>
     </div>
 
-    <div class="app-container">
-        
-        <!-- Home Profile Display (Initial View) -->
-        <div id="home-profile" class="home-profile">
-            <div class="profile-image-wrapper">
-                <!-- Replace with your actual image path -->
-                <img src="./headshot.jpg" alt="Profile Headshot" class="profile-headshot">
-            </div>
-            
-            <div class="profile-info-grid">
-                <div class="info-group">
-                    <span class="info-label">Họ và Tên</span>
-                    <span class="info-value">Huỳnh Phương Anh</span>
-                </div>
-                <div class="info-group">
-                    <span class="info-label">Ngày Sinh</span>
-                    <span class="info-value">13/01/2001</span>
-                </div>
-                <div class="info-group">
-                    <span class="info-label">Mã Sinh Viên</span>
-                    <span class="info-value">240005093</span>
-                </div>
-                <div class="info-group">
-                    <span class="info-label">Chuyên Ngành</span>
-                    <span class="info-value">Điều dưỡng</span>
-                </div>
-                <div class="info-group" style="grid-column: 1 / -1;">
-                    <span class="info-label">Trường Đào Tạo</span>
-                    <span class="info-value">Trường Đại học Nguyễn Tất Thành</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Navigation Buttons -->
-        <nav id="nav-wrapper" class="nav-wrapper nav-center">
-            <button id="btn-info" class="nav-btn pulse-effect">Giới thiệu bản thân</button>
-            <button id="btn-lessons" class="nav-btn pulse-effect">Mô hình xương cá</button>
-        </nav>
-
-        <!-- Homepage Medical Decor -->
-        <div id="home-decor" class="home-decor">
-            <!-- Medical Shield SVG -->
-            <svg class="decor-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                <path d="M9 12h6"></path>
-                <path d="M12 9v6"></path>
-            </svg>
-
-            <!-- EKG Line SVG -->
-            <div class="ekg-container">
-                <svg class="ekg-line" viewBox="0 0 1000 100" preserveAspectRatio="none" width="100%" height="100%">
-                    <polyline points="0,50 150,50 180,30 220,90 260,10 300,80 330,50 670,50 700,20 740,90 780,10 820,80 850,50 1000,50"></polyline>
-                </svg>
-            </div>
-
-            <!-- Stethoscope SVG -->
-            <svg class="decor-icon right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M11 2v2a4 4 0 0 0 4 4h0a4 4 0 0 0 4-4V2"></path>
-                <path d="M11 2h8"></path>
-                <path d="M15 8v3a6 6 0 0 1-12 0V6a2 2 0 0 1 2-2h0"></path>
-                <circle cx="5" cy="4" r="2"></circle>
-                <circle cx="20" cy="18" r="4"></circle>
-                <path d="M15 11c0 3.866-3.134 7-7 7h-1.5c-1.38 0-2.5 1.12-2.5 2.5s1.12 2.5 2.5 2.5h8c1.38 0 2.5-1.12 2.5-2.5 0-1.13-.75-2.1-1.8-2.4"></path>
-            </svg>
-        </div>
-
-        <!-- Content Area -->
-        <main id="content-area" class="content-area">
-            
-            <!-- My Info Section -->
-            <section id="sec-info" class="section-content">
-                <h1 class="content-title">Về Tôi</h1>
-                
-                <div class="profile-card">
-                    <div class="profile-bio">
-                        <p>
-                            Là một nhân viên y tế nhiệt huyết và tận tâm, tôi luôn đặt việc chăm sóc và giúp đỡ bệnh nhân lên hàng đầu. Với tinh thần không ngại khó khăn và kỹ năng làm việc nhóm hiệu quả, tôi tin rằng mình sẽ mang lại giá trị dịch vụ tốt nhất và được sự an tâm cho người bệnh trong quá trình điều trị.
-                        <p>
-                            Đặc biệt, tôi có kinh nghiệm thực tế từng làm việc tại phòng khám mắt trong quá trình học tập, tôi đã rèn luyện được sự tỉ mỉ, cẩn thận, khả năng xử lý tình huống linh hoạt và phong thái phục vụ chuyên nghiệp. Tôi luôn khao khát được học hỏi, trao dồi kiến thức lâm sàn và hoàn thiện bản thân mỗi ngày để đóng góp nhiều hơn cho ngành y tế.
-                        </p>
-                        
-                        <div class="contact-methods">
-                            <p>
-                                <strong>Số điện thoại:</strong> 
-                                <a href="tel:123456789" class="contact-link">09090101199</a>
-                            </p>
-                            <p>
-                                <strong>Email:</strong> 
-                                <a href="mailto:your.email@example.com" class="contact-link">nurseinfo@gmail.com</a>
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Lessons Learned Section -->
-            <section id="sec-lessons" class="section-content">
-                <h1 class="content-title">Phân Tích Vấn Đề</h1>
-                
-                <div class="fishbone-wrapper">
-                    <!-- Central Spine -->
-                    <div class="fishbone-spine"></div>
-                    
-                    <!-- Head of the Fish (Main Problem) -->
-                    <div class="fishbone-head">
-                        <h3>Vấn Đề Chính</h3>
-                        <p>Thời gian thực tập trên bệnh viện chiếm 10-12 tiếng/ngày dẫn đến không còn nhiều thời gian để ôn bài.</p>
-                    </div>
-
-                    <!-- Category 1: Người (Left) -->
-                    <div class="fishbone-item">
-                        <div class="fishbone-content">
-                            <div class="fishbone-category">
-                                <div class="fb-category-title">
-                                    <div class="fb-icon-wrapper">
-                                        <svg class="fb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                                    </div>
-                                    1. Người
-                                </div>
-                                <span class="toggle-icon">+</span>
-                            </div>
-                            <div class="fishbone-details-wrapper">
-                                <div class="fishbone-details">
-                                    <ul class="fishbone-list">
-                                        <li>Tôi chưa biết cách quản lý sắp xếp thời gian tốt</li>
-                                        <li>Chưa tận dụng tốt thời gian trống trong tuần</li>
-                                        <li>Bấm điện thoại lướt mạng xã hội sau khi về nhà</li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Category 2: Môi trường (Right) -->
-                    <div class="fishbone-item">
-                        <div class="fishbone-content">
-                            <div class="fishbone-category">
-                                <div class="fb-category-title">
-                                    <div class="fb-icon-wrapper">
-                                        <svg class="fb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path><path d="M2 12h20"></path></svg>
-                                    </div>
-                                    2. Môi trường
-                                </div>
-                                <span class="toggle-icon">+</span>
-                            </div>
-                            <div class="fishbone-details-wrapper">
-                                <div class="fishbone-details">
-                                    <ul class="fishbone-list">
-                                        <li>Khoảng cách nhà và bệnh viện xa nhau tốn nhiều thời gian (45 phút di chuyển)</li>
-                                        <li>Lượng bệnh nhân ra vào đông phải tăng ca, thường về muộn</li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Category 3: Nguyên vật liệu (Left) -->
-                    <div class="fishbone-item">
-                        <div class="fishbone-content">
-                            <div class="fishbone-category">
-                                <div class="fb-category-title">
-                                    <div class="fb-icon-wrapper">
-                                        <svg class="fb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-                                    </div>
-                                    3. Nguyên vật liệu
-                                </div>
-                                <span class="toggle-icon">+</span>
-                            </div>
-                            <div class="fishbone-details-wrapper">
-                                <div class="fishbone-details">
-                                    <ul class="fishbone-list">
-                                        <li>Lịch làm và trực đêm kéo dài và dày đặc</li>
-                                        <li>Phải ghi chép hết tất cả số hồ sơ bệnh án trong ngày</li>
-                                        <li>Báo cáo và bàn giao công việc khi kết thúc ca làm</li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Category 4: Máy móc (Right) -->
-                    <div class="fishbone-item">
-                        <div class="fishbone-content">
-                            <div class="fishbone-category">
-                                <div class="fb-category-title">
-                                    <div class="fb-icon-wrapper">
-                                        <svg class="fb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                                    </div>
-                                    4. Máy móc
-                                </div>
-                                <span class="toggle-icon">+</span>
-                            </div>
-                            <div class="fishbone-details-wrapper">
-                                <div class="fishbone-details">
-                                    <ul class="fishbone-list">
-                                        <li>Giao diện ghi nhận hồ sơ bệnh án trên thiết bị khó nhìn làm chậm tiến độ</li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Category 5: Đo lường (Left) -->
-                    <div class="fishbone-item">
-                        <div class="fishbone-content">
-                            <div class="fishbone-category">
-                                <div class="fb-category-title">
-                                    <div class="fb-icon-wrapper">
-                                        <svg class="fb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-                                    </div>
-                                    5. Đo lường
-                                </div>
-                                <span class="toggle-icon">+</span>
-                            </div>
-                            <div class="fishbone-details-wrapper">
-                                <div class="fishbone-details">
-                                    <ul class="fishbone-list">
-                                        <li>Thời gian bấm điện thoại: 2-3 tiếng/ngày</li>
-                                        <li>Khoảng cách từ nhà đến bệnh viện: >15km</li>
-                                        <li>Thời gian ở bệnh viện: 10-12 tiếng/ngày (5 ngày/tuần)</li>
-                                        <li>Hồ sơ bệnh án cần ghi chép: 30-40 bộ/ngày</li>
-                                        <li>Bệnh nhân mới tiếp nhận: 40-50 người/ngày</li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Category 6: Phương pháp (Right) -->
-                    <div class="fishbone-item">
-                        <div class="fishbone-content">
-                            <div class="fishbone-category">
-                                <div class="fb-category-title">
-                                    <div class="fb-icon-wrapper">
-                                        <svg class="fb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                                    </div>
-                                    6. Phương pháp
-                                </div>
-                                <span class="toggle-icon">+</span>
-                            </div>
-                            <div class="fishbone-details-wrapper">
-                                <div class="fishbone-details">
-                                    <div class="fishbone-sub-category">Đã làm nhưng không hiệu quả:</div>
-                                    <ul class="fishbone-list">
-                                        <li>Cố không dùng điện thoại khi về nhà (do vẫn tò mò MXH)</li>
-                                        <li>Sắp xếp mục tiêu trong ngày (thất bại do việc đột xuất, gây dồn việc vào cuối tuần)</li>
-                                    </ul>
-
-                                    <div class="fishbone-sub-category">Biết nhưng chưa làm:</div>
-                                    <ul class="fishbone-list">
-                                        <li>Ưu tiên tắm rửa, ăn uống ngay khi về để thư giãn & hạn chế dùng điện thoại</li>
-                                        <li>Dành 1-2 ngày cuối tuần nghỉ ngơi nạp lại năng lượng</li>
-                                        <li>Ghi chép tối ưu hóa quy trình có hệ thống để làm hồ sơ/bàn giao nhanh hơn</li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                </div>
-            </section>
-
-        </main>
-    </div>
-
+    <footer>
+        <p>© 2026 FocusHub - Built with focus by Le Duy Nguyen.</p>
+    </footer>
 <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // DOM Elements
-            const navWrapper = document.getElementById('nav-wrapper');
-            const btnInfo = document.getElementById('btn-info');
-            const btnLessons = document.getElementById('btn-lessons');
-            const contentArea = document.getElementById('content-area');
-            const secInfo = document.getElementById('sec-info');
-            const secLessons = document.getElementById('sec-lessons');
-            const homeProfile = document.getElementById('home-profile');
-            const homeDecor = document.getElementById('home-decor');
+        // Cài đặt thời gian mặc định (tính bằng giây)
+        const WORK_TIME = 25 * 60; // 25 phút
+        const BREAK_TIME = 5 * 60;  // 5 phút
+        
+        let timeLeft = WORK_TIME;
+        let timerId = null;
+        let isWorkMode = true;
 
-            // State variable to track if an initial click has happened
-            let isInitialized = false;
+        // Lấy các phần tử HTML để tương tác
+        const timeDisplay = document.getElementById('pomodoro-time');
+        const statusDisplay = document.getElementById('pomodoro-status');
 
-            /**
-             * Handles the click event for the navigation buttons
-             */
-            function handleNavClick(clickedBtn, targetSec, event) {
-                event.stopPropagation();
+        // Hàm định dạng số giây thành dạng MM:SS
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60);
+            const s = seconds % 60;
+            return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
 
-                // Prevent re-triggering if the button is already active
-                if (clickedBtn.classList.contains('active')) return;
+        // Cập nhật giao diện đồng hồ
+        function updateDisplay() {
+            timeDisplay.textContent = formatTime(timeLeft);
+        }
 
-                // FIRST CLICK: Sequence the Home Grid out before bringing content in
-                if (!isInitialized) {
-                    // 1. Start fading out the profile grid and moving the nav
-                    homeProfile.classList.add('hidden');
-                    homeDecor.classList.add('hidden');
-                    navWrapper.classList.remove('nav-center');
-                    navWrapper.classList.add('nav-top');
+        // Bắt đầu đếm ngược
+        function startTimer() {
+            // Ngăn chặn việc bấm "Bắt đầu" nhiều lần tạo ra nhiều vòng lặp đếm ngược
+            if (timerId !== null) return; 
+            
+            timerId = setInterval(() => {
+                timeLeft--;
+                updateDisplay();
 
-                    // Remove pulse effect from buttons
-                    btnInfo.classList.remove('pulse-effect');
-                    btnLessons.classList.remove('pulse-effect');
-                    clickedBtn.classList.add('active');
-
-                    // 2. Wait 500ms for the home profile to disappear cleanly, then reveal content
-                    setTimeout(() => {
-                        contentArea.classList.add('visible');
-                        targetSec.classList.add('active');
-                    }, 500);
-
-                    isInitialized = true;
-                    return;
+                // Khi hết thời gian
+                if (timeLeft === 0) {
+                    clearInterval(timerId);
+                    timerId = null;
+                    
+                    // Chuyển đổi giữa Chế độ Học và Chế độ Nghỉ
+                    isWorkMode = !isWorkMode;
+                    timeLeft = isWorkMode ? WORK_TIME : BREAK_TIME;
+                    
+                    // Cập nhật dòng trạng thái
+                    statusDisplay.textContent = isWorkMode ? "Trạng thái: Đang tập trung" : "Trạng thái: Nghỉ ngơi (5 phút)";
+                    statusDisplay.style.color = isWorkMode ? "#E74C3C" : "#2ECC71";
+                    
+                    // Hiển thị thông báo (có thể dùng alert để nhắc nhở sinh viên)
+                    alert(isWorkMode ? "Đã hết 5 phút nghỉ ngơi! Quay lại bài học thôi nào." : "Tuyệt vời! Bạn đã hoàn thành 25 phút tập trung. Hãy nghỉ ngơi 5 phút.");
+                    
+                    updateDisplay();
                 }
+            }, 1000); // Lặp lại mỗi 1000ms (1 giây)
+        }
 
-                // SUBSEQUENT CLICKS: Smooth tab switching cross-fade
-                btnInfo.classList.remove('active');
-                btnLessons.classList.remove('active');
-                clickedBtn.classList.add('active');
+        // Tạm dừng đồng hồ
+        function pauseTimer() {
+            clearInterval(timerId);
+            timerId = null;
+        }
 
-                const currentSec = document.querySelector('.section-content.active');
-                if (currentSec) {
-                    currentSec.classList.add('fade-out');
-                    setTimeout(() => {
-                        currentSec.classList.remove('active', 'fade-out');
-                        targetSec.classList.add('active');
-                    }, 300); 
-                } else {
-                    targetSec.classList.add('active');
-                }
-            }
+        // Đặt lại đồng hồ về mốc 25 phút ban đầu
+        function resetTimer() {
+            clearInterval(timerId);
+            timerId = null;
+            isWorkMode = true;
+            timeLeft = WORK_TIME;
+            
+            statusDisplay.textContent = "Trạng thái: Đang tập trung";
+            statusDisplay.style.color = "#E74C3C";
+            updateDisplay();
+        }
 
-            /**
-             * Resets the layout back to the Home Profile screen cleanly
-             */
-            function resetToHome() {
-                if (isInitialized) {
-                    // 1. Fade out the portfolio content first
-                    contentArea.classList.remove('visible');
-                    secInfo.classList.remove('active');
-                    secLessons.classList.remove('active');
-                    btnInfo.classList.remove('active');
-                    btnLessons.classList.remove('active');
-
-                    // 2. Once portfolio content clears out, smoothly bring back the Home Profile
-                    setTimeout(() => {
-                        homeProfile.classList.remove('hidden');
-                        homeDecor.classList.remove('hidden');
-                        navWrapper.classList.remove('nav-top');
-                        navWrapper.classList.add('nav-center');
-                        
-                        btnInfo.classList.add('pulse-effect');
-                        btnLessons.classList.add('pulse-effect');
-                    }, 350);
-
-                    isInitialized = false;
-                }
-            }
-
-            // Event Listeners for Buttons
-            btnInfo.addEventListener('click', (e) => handleNavClick(btnInfo, secInfo, e));
-            btnLessons.addEventListener('click', (e) => handleNavClick(btnLessons, secLessons, e));
-
-            // Background click to reset
-            document.addEventListener('click', (event) => {
-                if (isInitialized) {
-                    const isClickInsideNav = navWrapper.contains(event.target);
-                    const isClickInsideContent = contentArea.contains(event.target);
-                    const isClickInsideHome = homeProfile.contains(event.target);
-
-                    if (!isClickInsideNav && !isClickInsideContent && !isClickInsideHome) {
-                        resetToHome();
-                    }
-                }
-            });
-
-            // Prevent reset when clicking inside content areas
-            contentArea.addEventListener('click', (event) => event.stopPropagation());
-            homeProfile.addEventListener('click', (event) => event.stopPropagation());
-
-            // Fishbone Accordion Interactive Logic
-            const fishboneContents = document.querySelectorAll('.fishbone-content');
-            fishboneContents.forEach(content => {
-                content.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    content.classList.toggle('expanded');
+        // --- TÍNH NĂNG 1: CHẾ ĐỘ CÁCH LY (FULLSCREEN API) ---
+        function toggleFocusMode() {
+            const btn = document.getElementById('btn-focus');
+            if (!document.fullscreenElement) {
+                // Yêu cầu duyệt trình mở toàn màn hình
+                document.documentElement.requestFullscreen().catch(err => {
+                    alert(`Không thể bật toàn màn hình: ${err.message}`);
                 });
-            });
-        });
+                btn.textContent = "Tắt Focus Mode";
+                btn.style.background = "#e74c3c";
+            } else {
+                // Thoát toàn màn hình
+                document.exitFullscreen();
+                btn.textContent = "Bật Focus Mode";
+                btn.style.background = "var(--primary)";
+            }
+        }
+
+        // --- TÍNH NĂNG 3: LẬP KẾ HOẠCH MICRO-TASK (DOM MANIPULATION) ---
+        function addTask() {
+            const input = document.getElementById('task-input');
+            const taskText = input.value.trim();
+            if (taskText === "") return;
+
+            const li = document.createElement('li');
+            li.style.padding = "10px";
+            li.style.background = "var(--white)";
+            li.style.marginBottom = "8px";
+            li.style.borderRadius = "5px";
+            li.style.borderLeft = "4px solid var(--secondary)";
+            li.style.boxShadow = "0 2px 4px rgba(0,0,0,0.05)";
+            li.style.display = "flex";
+            li.style.justifyContent = "space-between";
+            li.style.alignItems = "center";
+            
+            // Xử lý sự kiện khi click vào task để gạch ngang (hoàn thành)
+            li.innerHTML = `
+                <span style="cursor: pointer; flex: 1;" onclick="toggleTaskComplete(this)">${taskText}</span>
+                <span style="color: #e74c3c; cursor: pointer; font-weight: bold; padding: 0 10px;" onclick="this.parentElement.remove()">X</span>
+            `;
+            
+            document.getElementById('task-list').appendChild(li);
+            input.value = ""; // Xóa ô nhập sau khi thêm
+        }
+
+        function toggleTaskComplete(element) {
+            // Đảo ngược trạng thái gạch ngang chữ
+            if (element.style.textDecoration === "line-through") {
+                element.style.textDecoration = "none";
+                element.style.color = "var(--dark)";
+            } else {
+                element.style.textDecoration = "line-through";
+                element.style.color = "#95a5a6";
+            }
+        }
+
+        // --- TÍNH NĂNG 4: KHÔNG GIAN ÂM THANH (HTML5 AUDIO) ---
+        let isAudioPlaying = false;
+        function toggleAudio() {
+            const audio = document.getElementById('ambient-audio');
+            const btn = document.getElementById('btn-audio');
+            
+            if (isAudioPlaying) {
+                audio.pause();
+                btn.textContent = "Phát âm thanh";
+                btn.style.background = "var(--primary)";
+            } else {
+                audio.play();
+                btn.textContent = "Tạm dừng";
+                btn.style.background = "#f39c12"; // Đổi màu cam khi đang phát
+            }
+            isAudioPlaying = !isAudioPlaying;
+        }
+
+        // --- TÍNH NĂNG 5: MODAL TÀI LIỆU TRỰC QUAN ---
+        function toggleModal() {
+            const modal = document.getElementById('flashcard-modal');
+            // Chuyển đổi giữa hiển thị dạng Flexbox và ẩn (none)
+            if (modal.style.display === "flex") {
+                modal.style.display = "none";
+            } else {
+                modal.style.display = "flex";
+            }
+        }
     </script>
 </body>
 </html>
